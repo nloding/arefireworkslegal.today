@@ -1,0 +1,176 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Sparkler Sky — warm, pastel firework palette.
+ * Cream base, blush + sky + lilac accents. Ink-dark text for readability.
+ * All colors in oklch. Never hardcode colors in components — use tokens.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-blush: var(--blush);
+  --color-sky: var(--sky);
+  --color-lilac: var(--lilac);
+  --color-cream: var(--cream);
+  --color-yes: var(--yes);
+  --color-no: var(--no);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.875rem;
+
+  /* Sparkler Sky palette */
+  --cream: oklch(0.985 0.012 70);         /* #fef7f0 */
+  --blush: oklch(0.85 0.075 12);          /* #f9c5d5 */
+  --sky: oklch(0.83 0.075 250);           /* #a5c9f5 */
+  --lilac: oklch(0.75 0.11 305);          /* #c4a5e8 */
+
+  --background: var(--cream);
+  --foreground: oklch(0.22 0.03 285);      /* deep ink, slightly warm */
+
+  --card: oklch(0.995 0.006 70);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.006 70);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--lilac);
+  --primary-foreground: oklch(0.18 0.03 285);
+
+  --secondary: oklch(0.94 0.03 20);        /* pale blush wash */
+  --secondary-foreground: var(--foreground);
+
+  --muted: oklch(0.955 0.015 60);
+  --muted-foreground: oklch(0.48 0.03 285);
+
+  --accent: oklch(0.92 0.06 250);          /* pale sky wash */
+  --accent-foreground: var(--foreground);
+
+  --destructive: oklch(0.62 0.19 25);
+  --destructive-foreground: var(--cream);
+
+  --border: oklch(0.9 0.02 40);
+  --input: oklch(0.9 0.02 40);
+  --ring: var(--lilac);
+
+  /* Answer colors — pastel but readable, NOT stoplight */
+  --yes: oklch(0.62 0.13 155);             /* soft leafy green */
+  --no: oklch(0.62 0.16 25);               /* warm coral */
+
+  --chart-1: var(--lilac);
+  --chart-2: var(--sky);
+  --chart-3: var(--blush);
+  --chart-4: oklch(0.82 0.1 90);
+  --chart-5: oklch(0.72 0.12 200);
+
+  --sidebar: var(--cream);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--lilac);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  --background: oklch(0.2 0.02 285);
+  --foreground: var(--cream);
+  --card: oklch(0.24 0.025 285);
+  --card-foreground: var(--cream);
+  --popover: oklch(0.24 0.025 285);
+  --popover-foreground: var(--cream);
+  --primary: var(--lilac);
+  --primary-foreground: oklch(0.18 0.03 285);
+  --secondary: oklch(0.3 0.03 305);
+  --secondary-foreground: var(--cream);
+  --muted: oklch(0.28 0.02 285);
+  --muted-foreground: oklch(0.75 0.02 285);
+  --accent: oklch(0.3 0.05 250);
+  --accent-foreground: var(--cream);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--lilac);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, .font-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility sparkler-bloom {
+  background-image:
+    radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--blush) 55%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 80% 15%, color-mix(in oklab, var(--sky) 55%, transparent) 0%, transparent 50%),
+    radial-gradient(circle at 50% 90%, color-mix(in oklab, var(--lilac) 55%, transparent) 0%, transparent 55%);
+}
+
+@utility text-answer {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(6rem, 22vw, 18rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}

@@ -1,0 +1,9 @@
+-- Seed: Rhode Island municipalities
+insert into public.municipalities (id, state_code, name, slug) values ('RI:central-falls', 'RI', 'Central Falls', 'central-falls') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:cranston', 'RI', 'Cranston', 'cranston') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:east-providence', 'RI', 'East Providence', 'east-providence') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:newport', 'RI', 'Newport', 'newport') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:pawtucket', 'RI', 'Pawtucket', 'pawtucket') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:providence', 'RI', 'Providence', 'providence') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:warwick', 'RI', 'Warwick', 'warwick') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('RI:woonsocket', 'RI', 'Woonsocket', 'woonsocket') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;

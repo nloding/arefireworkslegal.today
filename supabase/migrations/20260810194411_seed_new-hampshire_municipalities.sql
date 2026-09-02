@@ -1,0 +1,14 @@
+-- Seed: New Hampshire municipalities
+insert into public.municipalities (id, state_code, name, slug) values ('NH:berlin', 'NH', 'Berlin', 'berlin') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:claremont', 'NH', 'Claremont', 'claremont') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:concord', 'NH', 'Concord', 'concord') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:dover', 'NH', 'Dover', 'dover') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:franklin', 'NH', 'Franklin', 'franklin') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:keene', 'NH', 'Keene', 'keene') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:laconia', 'NH', 'Laconia', 'laconia') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:lebanon', 'NH', 'Lebanon', 'lebanon') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:manchester', 'NH', 'Manchester', 'manchester') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:nashua', 'NH', 'Nashua', 'nashua') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:portsmouth', 'NH', 'Portsmouth', 'portsmouth') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:rochester', 'NH', 'Rochester', 'rochester') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('NH:somersworth', 'NH', 'Somersworth', 'somersworth') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;

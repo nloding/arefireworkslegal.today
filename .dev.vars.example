@@ -1,0 +1,6 @@
+# Local env vars for `wrangler dev` (src/integrations/supabase/client.server.ts).
+# Copy this file to `.dev.vars` (already gitignored) and fill in the same
+# values as your `.env`. Production secrets are set separately with
+# `wrangler secret put <NAME>`, not via a file.
+APP_SUPABASE_URL=
+APP_SUPABASE_SECRET_KEY=

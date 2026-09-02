@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nitro's cloudflare-module preset (see vite.config.ts) merges this into the
+  // build-generated config at .output/server/wrangler.json. It fills in `main`,
+  // `assets`, and `compatibility_flags: ["nodejs_compat"]` itself — don't set
+  // those here, they'll be overridden and nitro will warn.
+  "name": "are-fireworks-legal-today-ui",
+  "compatibility_date": "2026-08-25",
+  "observability": {
+    "enabled": true
+  }
+}
