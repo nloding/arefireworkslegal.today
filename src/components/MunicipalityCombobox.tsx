@@ -4,7 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getMunicipalitiesForState } from "@/lib/municipalities.functions";
 import type { Municipality } from "@/data/municipalities";
@@ -23,7 +30,11 @@ export function MunicipalityCombobox({
   const [open, setOpen] = useState(false);
   const fetchMunicipalities = useServerFn(getMunicipalitiesForState);
 
-  const { data: options, isLoading, isError } = useQuery({
+  const {
+    data: options,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["municipalities", state],
     queryFn: () => fetchMunicipalities({ data: { state } }),
     enabled: Boolean(state),
@@ -79,10 +90,7 @@ export function MunicipalityCombobox({
                   className="text-base"
                 >
                   <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value?.id === m.id ? "opacity-100" : "opacity-0",
-                    )}
+                    className={cn("mr-2 h-4 w-4", value?.id === m.id ? "opacity-100" : "opacity-0")}
                   />
                   {m.name}
                 </CommandItem>

@@ -18,7 +18,6 @@ export const requestInputSchema = z.object({
 export const RATE_LIMIT_MAX = 5;
 export const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
-export const DUPLICATE_MESSAGE =
-  "You've already requested this town — we have you on the list.";
+export const DUPLICATE_MESSAGE = "You've already requested this town — we have you on the list.";
 export const RATE_LIMIT_MESSAGE =
   "That's a lot of requests in a short time. Please try again in an hour.";

@@ -35,9 +35,7 @@ export function StatuteBlock({
       }
     >
       {eyebrow && (
-        <p className="mb-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          {eyebrow}
-        </p>
+        <p className="mb-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">{eyebrow}</p>
       )}
       <h2
         className={

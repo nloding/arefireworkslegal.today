@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Municipality } from "@/data/municipalities";
-import {
-  municipalitiesInputSchema,
-  municipalityLookupSchema,
-} from "@/lib/municipalities.schema";
+import { municipalitiesInputSchema, municipalityLookupSchema } from "@/lib/municipalities.schema";
 
 /**
  * Fetch the municipalities for a given state.

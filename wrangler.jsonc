@@ -7,6 +7,6 @@
   "name": "are-fireworks-legal-today-ui",
   "compatibility_date": "2026-08-25",
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+  },
 }

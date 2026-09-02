@@ -127,9 +127,7 @@ export function RequestForm({
             ? `Only used to follow up on this report about ${municipality}. Never shared, never marketed.`
             : `Only used to notify you when ${municipality} is added. Never shared, never marketed.`}
         </p>
-        {errors.email && (
-          <p className="text-sm text-destructive">{errors.email.message}</p>
-        )}
+        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>
 
       <div className="space-y-2">
@@ -148,9 +146,7 @@ export function RequestForm({
           className="bg-background border-border/70 rounded-xl resize-none"
           {...register("details")}
         />
-        {errors.details && (
-          <p className="text-sm text-destructive">{errors.details.message}</p>
-        )}
+        {errors.details && <p className="text-sm text-destructive">{errors.details.message}</p>}
       </div>
 
       <Button

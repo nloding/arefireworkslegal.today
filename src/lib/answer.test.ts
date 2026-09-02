@@ -65,17 +65,26 @@ describe("evaluate", () => {
   });
 
   it("handles a window that wraps midnight, before midnight", () => {
-    const r = evaluate(blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]), at(12, 31, 23, 30));
+    const r = evaluate(
+      blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]),
+      at(12, 31, 23, 30),
+    );
     expect(r).toMatchObject({ legal: true, nowInside: true, carryover: false });
   });
 
   it("carries a wrapping window into the next morning", () => {
-    const r = evaluate(blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]), at(1, 1, 0, 30));
+    const r = evaluate(
+      blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]),
+      at(1, 1, 0, 30),
+    );
     expect(r).toMatchObject({ legal: true, nowInside: true, carryover: true });
   });
 
   it("does not carry over past the end time", () => {
-    const r = evaluate(blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]), at(1, 1, 2, 0));
+    const r = evaluate(
+      blob([{ date: "12-31", timeStart: "2100", timeEnd: "0100" }]),
+      at(1, 1, 2, 0),
+    );
     expect(r).toEqual({ legal: false, reason: "no-window-today" });
   });
 

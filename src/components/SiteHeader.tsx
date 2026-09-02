@@ -1,18 +1,10 @@
 import { Link } from "@tanstack/react-router";
 
-export function SiteHeader({
-  onLogoClick,
-}: {
-  onLogoClick?: () => void;
-}) {
+export function SiteHeader({ onLogoClick }: { onLogoClick?: () => void }) {
   return (
     <header className="sticky top-0 z-40 backdrop-blur-md bg-background/70 border-b border-border/60">
       <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between gap-4">
-        <Link
-          to="/"
-          onClick={onLogoClick}
-          className="group flex items-center gap-2.5"
-        >
+        <Link to="/" onClick={onLogoClick} className="group flex items-center gap-2.5">
           <SparkMark />
           <span className="font-serif text-lg sm:text-xl leading-none tracking-tight">
             Are Fireworks Legal Today?
@@ -31,11 +23,7 @@ export function SiteHeader({
 
 function SparkMark() {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      className="w-7 h-7 shrink-0"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 32 32" className="w-7 h-7 shrink-0" aria-hidden="true">
       <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-lilac">
         <line x1="16" y1="4" x2="16" y2="10" />
         <line x1="16" y1="22" x2="16" y2="28" />

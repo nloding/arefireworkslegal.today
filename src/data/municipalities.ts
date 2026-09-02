@@ -5,10 +5,54 @@ export type Municipality = {
 };
 
 const raw: Record<string, string[]> = {
-  CA: ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Oakland", "Sacramento", "Fresno", "Long Beach", "Anaheim", "Santa Monica", "Berkeley", "Pasadena"],
-  TX: ["Austin", "Houston", "Dallas", "San Antonio", "Fort Worth", "El Paso", "Plano", "Arlington", "Frisco", "Lubbock", "Corpus Christi"],
-  NY: ["New York City", "Buffalo", "Rochester", "Syracuse", "Albany", "Yonkers", "Ithaca", "Poughkeepsie"],
-  FL: ["Miami", "Orlando", "Tampa", "Jacksonville", "St. Petersburg", "Fort Lauderdale", "Tallahassee", "Gainesville", "Key West"],
+  CA: [
+    "Los Angeles",
+    "San Francisco",
+    "San Diego",
+    "San Jose",
+    "Oakland",
+    "Sacramento",
+    "Fresno",
+    "Long Beach",
+    "Anaheim",
+    "Santa Monica",
+    "Berkeley",
+    "Pasadena",
+  ],
+  TX: [
+    "Austin",
+    "Houston",
+    "Dallas",
+    "San Antonio",
+    "Fort Worth",
+    "El Paso",
+    "Plano",
+    "Arlington",
+    "Frisco",
+    "Lubbock",
+    "Corpus Christi",
+  ],
+  NY: [
+    "New York City",
+    "Buffalo",
+    "Rochester",
+    "Syracuse",
+    "Albany",
+    "Yonkers",
+    "Ithaca",
+    "Poughkeepsie",
+  ],
+  FL: [
+    "Miami",
+    "Orlando",
+    "Tampa",
+    "Jacksonville",
+    "St. Petersburg",
+    "Fort Lauderdale",
+    "Tallahassee",
+    "Gainesville",
+    "Key West",
+  ],
   IL: ["Chicago", "Aurora", "Naperville", "Rockford", "Springfield", "Peoria", "Evanston"],
   PA: ["Philadelphia", "Pittsburgh", "Allentown", "Erie", "Reading", "Lancaster", "Bethlehem"],
   OH: ["Columbus", "Cleveland", "Cincinnati", "Toledo", "Akron", "Dayton"],
@@ -58,13 +102,12 @@ const raw: Record<string, string[]> = {
   DC: ["Washington"],
 };
 
-export const MUNICIPALITIES: Municipality[] = Object.entries(raw).flatMap(
-  ([state, names]) =>
-    names.map((name) => ({
-      id: `${state}:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-      state,
-      name,
-    })),
+export const MUNICIPALITIES: Municipality[] = Object.entries(raw).flatMap(([state, names]) =>
+  names.map((name) => ({
+    id: `${state}:${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    state,
+    name,
+  })),
 );
 
 export function municipalitiesForState(state: string): Municipality[] {

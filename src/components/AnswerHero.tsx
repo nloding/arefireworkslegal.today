@@ -57,8 +57,7 @@ export function AnswerHero({
 
         {result.legal && result.carryover && (
           <p className="mt-4 text-sm text-muted-foreground">
-            This window started yesterday and runs past midnight — it's still
-            open right now.
+            This window started yesterday and runs past midnight — it's still open right now.
           </p>
         )}
 
@@ -71,17 +70,16 @@ export function AnswerHero({
         {stateOnly && (
           <div className="mt-10 mx-auto max-w-2xl rounded-2xl border border-border/60 bg-background/70 px-6 py-6 text-left sm:text-center">
             <p className="text-base sm:text-lg leading-relaxed text-foreground/80">
-              <span aria-hidden className="text-foreground/60">* </span>
+              <span aria-hidden className="text-foreground/60">
+                *{" "}
+              </span>
               We don't have a verified rule for{" "}
-              <strong className="text-foreground font-semibold">
-                {municipality}
-              </strong>{" "}
-              yet, so this answer is the{" "}
+              <strong className="text-foreground font-semibold">{municipality}</strong> yet, so this
+              answer is the{" "}
               <strong className="text-foreground font-semibold">
                 statewide {stateName ?? state} rule
               </strong>
-              . Your town may be stricter — please check locally before you light
-              anything.
+              . Your town may be stricter — please check locally before you light anything.
             </p>
             {onRequestLocal && (
               <Button

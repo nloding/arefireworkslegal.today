@@ -40,10 +40,7 @@ function Index() {
   const [state, setState] = useState<string | null>(null);
   const [municipality, setMunicipality] = useState<Municipality | null>(null);
 
-  const stateName = useMemo(
-    () => STATES.find((s) => s.code === state)?.name ?? "",
-    [state],
-  );
+  const stateName = useMemo(() => STATES.find((s) => s.code === state)?.name ?? "", [state]);
 
   const submit = () => {
     if (!municipality || !state) return;
@@ -67,8 +64,8 @@ function Index() {
             Let's find out if fireworks are legal in your town today.
           </h1>
           <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            A quiet answer for a loud question. Pick your state, then your city
-            or town — we'll tell you what the local statute actually says.
+            A quiet answer for a loud question. Pick your state, then your city or town — we'll tell
+            you what the local statute actually says.
           </p>
 
           <div className="mt-14 text-left max-w-lg mx-auto space-y-5">

@@ -79,10 +79,7 @@ export function evaluate(blob: RegulationBlob, now: Date = new Date()): AnswerRe
 
   // No window starts today, but last night's window may still be running.
   const lastNight = blob.dates.find(
-    (d) =>
-      coversDay(d, yesterdayKey(now)) &&
-      wrapsMidnight(d) &&
-      nowMin <= toMinutes(d.timeEnd),
+    (d) => coversDay(d, yesterdayKey(now)) && wrapsMidnight(d) && nowMin <= toMinutes(d.timeEnd),
   );
   if (lastNight) {
     return { legal: true, window: lastNight, nowInside: true, carryover: true };

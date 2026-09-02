@@ -26,12 +26,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
-const migrationsDir = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "supabase",
-  "migrations",
-);
+const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "supabase", "migrations");
 
 function listMigrationFiles(): string[] {
   return readdirSync(migrationsDir)

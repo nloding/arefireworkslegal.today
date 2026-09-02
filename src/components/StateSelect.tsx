@@ -2,7 +2,14 @@ import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { STATES } from "@/data/states";
 
@@ -14,10 +21,7 @@ export function StateSelect({
   onChange: (code: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const selected = useMemo(
-    () => STATES.find((s) => s.code === value) ?? null,
-    [value],
-  );
+  const selected = useMemo(() => STATES.find((s) => s.code === value) ?? null, [value]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -51,10 +55,7 @@ export function StateSelect({
                   className="text-base"
                 >
                   <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === s.code ? "opacity-100" : "opacity-0",
-                    )}
+                    className={cn("mr-2 h-4 w-4", value === s.code ? "opacity-100" : "opacity-0")}
                   />
                   {s.name}
                 </CommandItem>
