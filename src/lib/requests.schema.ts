@@ -8,7 +8,7 @@ export const requestInputSchema = z.object({
   municipality: z.string().trim().min(1).max(200),
   state: z.string().trim().min(1).max(200),
   kind: requestKindSchema.default("add"),
-  email: z.string().trim().email().max(255),
+  email: z.string().trim().email("Please enter a valid email").max(255),
   details: z.string().trim().max(2000).optional(),
   /** Must stay empty — bots fill it in. */
   website: z.string().max(0).optional(),

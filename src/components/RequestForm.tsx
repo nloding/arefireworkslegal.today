@@ -9,12 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { createMunicipalityRequest } from "@/lib/requests.functions";
+import { requestInputSchema } from "@/lib/requests.schema";
 
-const schema = z.object({
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  details: z.string().trim().max(2000).optional(),
-  website: z.string().max(0).optional(),
-});
+/** The fields the visitor fills in; municipality, state and kind come from props. */
+const schema = requestInputSchema.pick({ email: true, details: true, website: true });
 
 type FormValues = z.infer<typeof schema>;
 
