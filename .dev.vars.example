@@ -1,6 +1,12 @@
-# Local env vars for `wrangler dev` (src/integrations/supabase/client.server.ts).
+# Local env vars for `wrangler dev`.
 # Copy this file to `.dev.vars` (already gitignored) and fill in the same
 # values as your `.env`. Production secrets are set separately with
 # `wrangler secret put <NAME>`, not via a file.
 APP_SUPABASE_URL=
 APP_SUPABASE_SECRET_KEY=
+
+# Server-only key for hashing submitter IPs (src/lib/ip-hash.ts). At least 32
+# characters; generate one with `openssl rand -base64 32`. If it's missing or
+# too short, requests still go through but the per-IP rate limit is skipped.
+# Changing it resets per-IP rate-limit history (at most one hour's worth).
+APP_IP_HASH_SECRET=

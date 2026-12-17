@@ -1,6 +1,7 @@
 -- IP-based rate limiting for municipality_requests, in addition to the
 -- existing per-email limit (which is trivially bypassed by varying the
--- email). Stores a SHA-256 hash of the submitter's IP, never the raw IP.
+-- email). Stores an HMAC-SHA-256 of the submitter's IP, keyed with the
+-- APP_IP_HASH_SECRET server secret (src/lib/ip-hash.ts), never the raw IP.
 -- Safe to re-run.
 
 alter table public.municipality_requests

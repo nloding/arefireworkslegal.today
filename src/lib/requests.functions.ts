@@ -8,12 +8,7 @@ import {
   requestInputSchema,
 } from "@/lib/requests.schema";
 import { PublicError } from "@/lib/public-error";
-
-/** SHA-256 hex digest. Used so we never store a submitter's raw IP. */
-async function hashIp(ip: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+import { MIN_IP_HASH_SECRET_LENGTH, hashIp } from "@/lib/ip-hash";
 
 /** Cloudflare always sets this on requests that reach a Worker. */
 function getClientIp(): string | undefined {
@@ -28,8 +23,8 @@ function getClientIp(): string | undefined {
  * Backend-only: uses the secret-key Supabase client.
  * Abuse controls: honeypot field, a unique index on (email, municipality,
  * state) that collapses duplicate submissions, and a rate limit keyed on
- * *both* email and IP hash (email alone is trivially bypassed by varying
- * the address entered in the form).
+ * *both* email and a keyed hash of the IP (email alone is trivially
+ * bypassed by varying the address entered in the form).
  */
 export const createMunicipalityRequest = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => requestInputSchema.parse(data))
@@ -41,7 +36,12 @@ export const createMunicipalityRequest = createServerFn({ method: "POST" })
     const supabase = getSupabaseAdmin();
     const email = data.email.toLowerCase();
     const ip = getClientIp();
-    const ipHash = ip ? await hashIp(ip) : undefined;
+    const ipHash = ip ? await hashIp(ip, process.env.APP_IP_HASH_SECRET) : undefined;
+    if (ip && !ipHash) {
+      console.error(
+        `Skipping IP rate limit: APP_IP_HASH_SECRET is missing or shorter than ${MIN_IP_HASH_SECRET_LENGTH} characters.`,
+      );
+    }
 
     const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
     const { count, error: countError } = await supabase
