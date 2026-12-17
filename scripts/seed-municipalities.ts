@@ -9,14 +9,21 @@
  *
  * A directory processes every *.csv file inside it (one migration per file).
  *
- * CSV parsing/slugify logic lives in scripts/lib/census-municipalities.ts,
- * shared with scripts/generate-sitemap.ts.
+ * CSV parsing, slugify and same-name disambiguation live in
+ * scripts/lib/census-municipalities.ts (county lookup in
+ * scripts/lib/census-counties.ts), shared with scripts/generate-sitemap.ts.
  */
 
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ParsedRow, parseMunicipalityRows, slugify } from "./lib/census-municipalities";
+import {
+  type CountyResolver,
+  disambiguate,
+  parseMunicipalityRows,
+  slugify,
+} from "./lib/census-municipalities";
+import { loadCountyResolver } from "./lib/census-counties";
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "supabase", "migrations");
 
@@ -28,7 +35,12 @@ const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "supab
  * (the whole point of batch mode) still get distinct, order-preserving
  * migration filenames instead of colliding/overwriting each other.
  */
-function processCsvFile(csvPath: string, timestampBase: Date, sequence: number): void {
+function processCsvFile(
+  csvPath: string,
+  countyOf: CountyResolver,
+  timestampBase: Date,
+  sequence: number,
+): void {
   const raw = readFileSync(csvPath, "utf-8");
   const rows = parseMunicipalityRows(raw);
 
@@ -43,24 +55,16 @@ function processCsvFile(csvPath: string, timestampBase: Date, sequence: number):
 
   const { stateCode, stateName } = rows[0];
 
-  const seen = new Map<string, ParsedRow>();
-  const inserts: string[] = [];
-  for (const row of rows) {
-    const slug = slugify(row.name);
-    const id = `${stateCode}:${slug}`;
-
-    const dupe = seen.get(id);
-    if (dupe) {
-      console.error(
-        `Warning: duplicate id "${id}" ("${dupe.name}" vs "${row.name}") - keeping the last occurrence`,
-      );
-    }
-    seen.set(id, row);
-
-    const escapedName = row.name.replace(/'/g, "''");
-    inserts.push(
-      `insert into public.municipalities (id, state_code, name, slug) values ('${id}', '${stateCode}', '${escapedName}', '${slug}') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;`,
-    );
+  const { municipalities, retiredIds } = disambiguate(rows, countyOf);
+  const statements = municipalities.map((m) => {
+    const escapedName = m.name.replace(/'/g, "''");
+    return `insert into public.municipalities (id, state_code, name, slug) values ('${m.id}', '${m.stateCode}', '${escapedName}', '${m.slug}') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;`;
+  });
+  if (retiredIds.length > 0) {
+    // Same-name places now have qualified ids; drop the unqualified row an
+    // earlier seed left behind.
+    const ids = retiredIds.map((id) => `'${id}'`).join(", ");
+    statements.unshift(`delete from public.municipalities where id in (${ids});`);
   }
 
   const stateSlug = slugify(stateName);
@@ -72,10 +76,10 @@ function processCsvFile(csvPath: string, timestampBase: Date, sequence: number):
 
   const outPath = join(migrationsDir, `${timestamp}_seed_${stateSlug}_municipalities.sql`);
 
-  const sql = `-- Seed: ${stateName} municipalities\n${inserts.join("\n")}\n`;
+  const sql = `-- Seed: ${stateName} municipalities\n${statements.join("\n")}\n`;
   writeFileSync(outPath, sql, "utf-8");
 
-  console.log(`Wrote ${inserts.length} rows for ${stateName} (${stateCode}) to ${outPath}`);
+  console.log(`Wrote ${municipalities.length} rows for ${stateName} (${stateCode}) to ${outPath}`);
 }
 
 function main() {
@@ -92,6 +96,7 @@ function main() {
   }
 
   const timestampBase = new Date();
+  const countyOf = loadCountyResolver();
 
   if (stats.isDirectory()) {
     const csvFiles = readdirSync(inputPath)
@@ -106,7 +111,7 @@ function main() {
     const failures: { file: string; error: unknown }[] = [];
     csvFiles.forEach((file, index) => {
       try {
-        processCsvFile(join(inputPath, file), timestampBase, index);
+        processCsvFile(join(inputPath, file), countyOf, timestampBase, index);
       } catch (error) {
         console.error(`Failed to process ${file}: ${(error as Error).message}`);
         failures.push({ file, error });
@@ -123,7 +128,7 @@ function main() {
     return;
   }
 
-  processCsvFile(inputPath, timestampBase, 0);
+  processCsvFile(inputPath, countyOf, timestampBase, 0);
 }
 
 main();
