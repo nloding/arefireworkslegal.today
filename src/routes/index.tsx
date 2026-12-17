@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StateSelect } from "@/components/StateSelect";
 import { MunicipalityCombobox } from "@/components/MunicipalityCombobox";
+import { RequestForm } from "@/components/RequestForm";
 import { Button } from "@/components/ui/button";
 import { STATES } from "@/data/states";
 import type { Municipality } from "@/data/municipalities";
@@ -39,6 +40,8 @@ function Index() {
   const navigate = useNavigate();
   const [state, setState] = useState<string | null>(null);
   const [municipality, setMunicipality] = useState<Municipality | null>(null);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const requestRef = useRef<HTMLDivElement>(null);
 
   const stateName = useMemo(() => STATES.find((s) => s.code === state)?.name ?? "", [state]);
 
@@ -51,6 +54,13 @@ function Index() {
         municipality: slugFromMunicipalityId(municipality.id),
       },
     });
+  };
+
+  const openRequest = () => {
+    setRequestOpen(true);
+    requestAnimationFrame(() =>
+      requestRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   };
 
   return (
@@ -78,6 +88,7 @@ function Index() {
                 onChange={(v) => {
                   setState(v);
                   setMunicipality(null);
+                  setRequestOpen(false);
                 }}
               />
             </div>
@@ -103,6 +114,26 @@ function Index() {
             >
               Are Fireworks Legal Today?
             </Button>
+
+            {state && (
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="link"
+                  aria-expanded={requestOpen}
+                  onClick={openRequest}
+                  className="h-auto whitespace-normal"
+                >
+                  Can't find your city or town? Request it here!
+                </Button>
+              </div>
+            )}
+
+            {state && requestOpen && (
+              <div ref={requestRef} className="scroll-mt-24">
+                <RequestForm state={stateName} />
+              </div>
+            )}
           </div>
         </div>
       </main>

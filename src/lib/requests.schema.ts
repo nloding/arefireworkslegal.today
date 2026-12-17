@@ -5,7 +5,11 @@ export const requestKindSchema = z.enum(["add", "correction"]);
 export type RequestKind = z.infer<typeof requestKindSchema>;
 
 export const requestInputSchema = z.object({
-  municipality: z.string().trim().min(1).max(200),
+  municipality: z
+    .string()
+    .trim()
+    .min(1, "Please enter your city or town")
+    .max(200, "Please keep the town name to 200 characters or fewer"),
   state: z.string().trim().min(1).max(200),
   kind: requestKindSchema.default("add"),
   email: z.string().trim().email("Please enter a valid email").max(255),
