@@ -76,7 +76,7 @@ export function MunicipalityCombobox({
             <CommandEmpty>
               {isError
                 ? "Couldn't load municipalities. Try again in a moment."
-                : "No match — we'll still let you request it below."}
+                : "No match — use the request link below the button."}
             </CommandEmpty>
             <CommandGroup>
               {(options ?? []).map((m) => (

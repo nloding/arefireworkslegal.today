@@ -11,8 +11,13 @@ import { Label } from "@/components/ui/label";
 import { createMunicipalityRequest } from "@/lib/requests.functions";
 import { requestInputSchema } from "@/lib/requests.schema";
 
-/** The fields the visitor fills in; municipality, state and kind come from props. */
-const schema = requestInputSchema.pick({ email: true, details: true, website: true });
+/** The fields the form holds; state and kind come from props. */
+const schema = requestInputSchema.pick({
+  municipality: true,
+  email: true,
+  details: true,
+  website: true,
+});
 
 type FormValues = z.infer<typeof schema>;
 
@@ -21,20 +26,24 @@ export function RequestForm({
   state,
   mode = "add",
 }: {
-  municipality: string;
+  /** Omit to let the visitor type the town name. */
+  municipality?: string;
   state: string;
   /** "add" = please add this town. "correction" = these rules look wrong. */
   mode?: "add" | "correction";
 }) {
   const isCorrection = mode === "correction";
-  const [submitted, setSubmitted] = useState(false);
+  const asksForTown = municipality === undefined;
+  const townLabel = municipality ?? "your town";
+  /** The town name that was sent, once the request succeeds. */
+  const [submittedTown, setSubmittedTown] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", details: "", website: "" },
+    defaultValues: { municipality: municipality ?? "", email: "", details: "", website: "" },
   });
 
   const submitRequest = useServerFn(createMunicipalityRequest);
@@ -43,7 +52,7 @@ export function RequestForm({
     try {
       const result = await submitRequest({
         data: {
-          municipality,
+          municipality: values.municipality,
           state,
           kind: mode,
           email: values.email,
@@ -51,7 +60,7 @@ export function RequestForm({
           website: values.website || undefined,
         },
       });
-      setSubmitted(true);
+      setSubmittedTown(values.municipality);
       toast.success(
         result.duplicate
           ? isCorrection
@@ -62,8 +71,8 @@ export function RequestForm({
             : "Request received",
         {
           description: isCorrection
-            ? `Thank you — we'll re-check the rules for ${municipality}.`
-            : `We'll email you when ${municipality} is added.`,
+            ? `Thank you — we'll re-check the rules for ${values.municipality}.`
+            : `We'll email you when ${values.municipality} is added.`,
         },
       );
     } catch (err) {
@@ -72,14 +81,14 @@ export function RequestForm({
     }
   };
 
-  if (submitted) {
+  if (submittedTown !== null) {
     return (
       <div className="rounded-3xl border border-border/60 bg-card p-8 sm:p-10 text-center shadow-sm">
         <h2 className="font-serif text-2xl sm:text-3xl">Thank you.</h2>
         <p className="mt-3 text-muted-foreground max-w-md mx-auto">
           {isCorrection
-            ? `We'll re-check the rules for ${municipality} and email you once they've been reviewed. Flagging bad data genuinely helps — nobody should be fined over a mistake on our page.`
-            : `We'll let you know the moment ${municipality} is in our database. Every submission genuinely helps — communities are safer when people can find real answers quickly.`}
+            ? `We'll re-check the rules for ${submittedTown} and email you once they've been reviewed. Flagging bad data genuinely helps — nobody should be fined over a mistake on our page.`
+            : `We'll let you know the moment ${submittedTown} is in our database. Every submission genuinely helps — communities are safer when people can find real answers quickly.`}
         </p>
       </div>
     );
@@ -92,9 +101,7 @@ export function RequestForm({
     >
       <div>
         <h2 className="font-serif text-2xl sm:text-3xl">
-          {isCorrection
-            ? `Report incorrect rules for ${municipality}`
-            : `Help us add ${municipality}`}
+          {isCorrection ? `Report incorrect rules for ${townLabel}` : `Help us add ${townLabel}`}
         </h2>
         <p className="mt-2 text-muted-foreground">
           {isCorrection
@@ -109,6 +116,24 @@ export function RequestForm({
         <input id="website" tabIndex={-1} autoComplete="off" {...register("website")} />
       </div>
 
+      {asksForTown && (
+        <div className="space-y-2">
+          <Label htmlFor="municipality" className="text-sm font-medium">
+            Your city or town
+          </Label>
+          <Input
+            id="municipality"
+            autoComplete="address-level2"
+            placeholder="e.g. Springfield"
+            className="h-12 bg-background border-border/70 rounded-xl"
+            {...register("municipality")}
+          />
+          {errors.municipality && (
+            <p className="text-sm text-destructive">{errors.municipality.message}</p>
+          )}
+        </div>
+      )}
+
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-medium">
           Your email
@@ -122,8 +147,8 @@ export function RequestForm({
         />
         <p className="text-xs text-muted-foreground">
           {isCorrection
-            ? `Only used to follow up on this report about ${municipality}. Never shared, never marketed.`
-            : `Only used to notify you when ${municipality} is added. Never shared, never marketed.`}
+            ? `Only used to follow up on this report about ${townLabel}. Never shared, never marketed.`
+            : `Only used to notify you when ${townLabel} is added. Never shared, never marketed.`}
         </p>
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>
