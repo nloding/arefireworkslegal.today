@@ -7,6 +7,7 @@ import {
   RATE_LIMIT_WINDOW_MS,
   requestInputSchema,
 } from "@/lib/requests.schema";
+import { PublicError } from "@/lib/public-error";
 
 /** SHA-256 hex digest. Used so we never store a submitter's raw IP. */
 async function hashIp(ip: string): Promise<string> {
@@ -49,7 +50,7 @@ export const createMunicipalityRequest = createServerFn({ method: "POST" })
       .ilike("email", email)
       .gte("created_at", since);
     if (countError) throw new Error(countError.message);
-    if ((count ?? 0) >= RATE_LIMIT_MAX) throw new Error(RATE_LIMIT_MESSAGE);
+    if ((count ?? 0) >= RATE_LIMIT_MAX) throw new PublicError(RATE_LIMIT_MESSAGE);
 
     if (ipHash) {
       const { count: ipCount, error: ipCountError } = await supabase
@@ -64,7 +65,7 @@ export const createMunicipalityRequest = createServerFn({ method: "POST" })
           throw new Error(ipCountError.message);
         console.warn(`Skipping IP rate limit: ${ipCountError.message}`);
       } else if ((ipCount ?? 0) >= RATE_LIMIT_MAX) {
-        throw new Error(RATE_LIMIT_MESSAGE);
+        throw new PublicError(RATE_LIMIT_MESSAGE);
       }
     }
 

@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { createMunicipalityRequest } from "@/lib/requests.functions";
-import { requestInputSchema } from "@/lib/requests.schema";
+import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
+import { RATE_LIMIT_MESSAGE, requestInputSchema } from "@/lib/requests.schema";
 
 /** The fields the form holds; state and kind come from props. */
 const schema = requestInputSchema.pick({
@@ -76,7 +77,11 @@ export function RequestForm({
         },
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Something went wrong.";
+      // Only the rate-limit message is meant for visitors; never echo anything else.
+      const message =
+        err instanceof Error && err.message === RATE_LIMIT_MESSAGE
+          ? RATE_LIMIT_MESSAGE
+          : GENERIC_ERROR_MESSAGE;
       toast.error("Couldn't send your request", { description: message });
     }
   };
