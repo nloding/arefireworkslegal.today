@@ -1,4 +1,5 @@
 -- Seed: Minnesota municipalities
+delete from public.municipalities where id in ('MN:st-anthony');
 insert into public.municipalities (id, state_code, name, slug) values ('MN:ada', 'MN', 'Ada', 'ada') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:adams', 'MN', 'Adams', 'adams') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:adrian', 'MN', 'Adrian', 'adrian') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
@@ -679,8 +680,8 @@ insert into public.municipalities (id, state_code, name, slug) values ('MN:rutht
 insert into public.municipalities (id, state_code, name, slug) values ('MN:rutledge', 'MN', 'Rutledge', 'rutledge') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:sabin', 'MN', 'Sabin', 'sabin') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:sacred-heart', 'MN', 'Sacred Heart', 'sacred-heart') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
-insert into public.municipalities (id, state_code, name, slug) values ('MN:st-anthony', 'MN', 'St. Anthony', 'st-anthony') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
-insert into public.municipalities (id, state_code, name, slug) values ('MN:st-anthony', 'MN', 'St. Anthony', 'st-anthony') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('MN:st-anthony-hennepin-county', 'MN', 'St. Anthony (Hennepin County)', 'st-anthony-hennepin-county') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('MN:st-anthony-stearns-county', 'MN', 'St. Anthony (Stearns County)', 'st-anthony-stearns-county') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:st-augusta', 'MN', 'St. Augusta', 'st-augusta') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:st-bonifacius', 'MN', 'St. Bonifacius', 'st-bonifacius') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('MN:st-charles', 'MN', 'St. Charles', 'st-charles') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;

@@ -1,4 +1,5 @@
 -- Seed: Ohio municipalities
+delete from public.municipalities where id in ('OH:oakwood');
 insert into public.municipalities (id, state_code, name, slug) values ('OH:aberdeen', 'OH', 'Aberdeen', 'aberdeen') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:ada', 'OH', 'Ada', 'ada') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:adamsville', 'OH', 'Adamsville', 'adamsville') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
@@ -611,9 +612,9 @@ insert into public.municipalities (id, state_code, name, slug) values ('OH:norwi
 insert into public.municipalities (id, state_code, name, slug) values ('OH:norwood', 'OH', 'Norwood', 'norwood') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:oak-harbor', 'OH', 'Oak Harbor', 'oak-harbor') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:oak-hill', 'OH', 'Oak Hill', 'oak-hill') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
-insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood', 'OH', 'Oakwood', 'oakwood') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
-insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood', 'OH', 'Oakwood', 'oakwood') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
-insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood', 'OH', 'Oakwood', 'oakwood') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood-cuyahoga-county', 'OH', 'Oakwood (Cuyahoga County)', 'oakwood-cuyahoga-county') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood-montgomery-county', 'OH', 'Oakwood (Montgomery County)', 'oakwood-montgomery-county') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
+insert into public.municipalities (id, state_code, name, slug) values ('OH:oakwood-paulding-county', 'OH', 'Oakwood (Paulding County)', 'oakwood-paulding-county') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:oberlin', 'OH', 'Oberlin', 'oberlin') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:obetz', 'OH', 'Obetz', 'obetz') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
 insert into public.municipalities (id, state_code, name, slug) values ('OH:octa', 'OH', 'Octa', 'octa') on conflict (id) do update set state_code = excluded.state_code, name = excluded.name, slug = excluded.slug;
