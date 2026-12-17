@@ -130,7 +130,7 @@ function Index() {
             )}
 
             {state && requestOpen && (
-              <div ref={requestRef}>
+              <div ref={requestRef} className="scroll-mt-24">
                 <RequestForm state={stateName} />
               </div>
             )}
