@@ -1,6 +1,8 @@
+import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { toClientError } from "./lib/public-error";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -17,6 +19,19 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+/** Keeps server function failures (including input validation) out of responses. */
+const serverFnErrorMiddleware = createMiddleware({ type: "function" }).server(
+  async ({ next, serverFnMeta }) => {
+    try {
+      return await next();
+    } catch (error) {
+      if (isRedirect(error) || isNotFound(error)) throw error;
+      throw toClientError(error, serverFnMeta.name);
+    }
+  },
+);
+
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware],
+  functionMiddleware: [serverFnErrorMiddleware],
 }));

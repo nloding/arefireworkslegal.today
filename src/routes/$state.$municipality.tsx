@@ -15,6 +15,7 @@ import { getRegulation } from "@/lib/regulations.functions";
 import { getMunicipalityBySlug } from "@/lib/municipalities.functions";
 import { titleFromSlug } from "@/lib/municipality-url";
 import { evaluate } from "@/lib/answer";
+import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
 import { canonicalHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/$state/$municipality")({
@@ -119,15 +120,7 @@ function TownAnswer() {
           </section>
         )}
 
-        {!loading && failed && (
-          <ErrorPanel
-            message={
-              (townQuery.error ?? regulationQuery.error) instanceof Error
-                ? ((townQuery.error ?? regulationQuery.error) as Error).message
-                : "Something went wrong."
-            }
-          />
-        )}
+        {!loading && failed && <ErrorPanel />}
 
         {!loading && !failed && !town && (
           <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
@@ -232,11 +225,11 @@ function StartOver({ label, className = "" }: { label: string; className?: strin
   );
 }
 
-function ErrorPanel({ message }: { message: string }) {
+function ErrorPanel() {
   return (
     <section className="rounded-3xl border border-destructive/40 bg-card p-8 sm:p-12 text-center shadow-sm">
       <h2 className="font-serif text-2xl sm:text-3xl">Something went sideways.</h2>
-      <p className="mt-3 text-muted-foreground max-w-md mx-auto">{message}</p>
+      <p className="mt-3 text-muted-foreground max-w-md mx-auto">{GENERIC_ERROR_MESSAGE}</p>
       <StartOver label="Start over" className="mt-6" />
     </section>
   );
