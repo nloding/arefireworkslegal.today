@@ -1,14 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import { ExternalLink } from "lucide-react";
 import type { RegulationBlob } from "@/data/regulations";
-
-/** "Verified correct on DD/MM/YYYY." — day-first, as specified. */
-function formatVerified(iso: string): string {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d)}/${pad(m)}/${y}`;
-}
+import { formatVerifiedDate } from "@/lib/verified-date";
 
 export function StatuteBlock({
   blob,
@@ -63,7 +56,7 @@ export function StatuteBlock({
 
       <footer className="mt-8 border-t border-border/60 pt-4 text-sm text-muted-foreground">
         {blob.verifiedOn
-          ? `Verified correct on ${formatVerified(blob.verifiedOn)}.`
+          ? `Verified correct on ${formatVerifiedDate(blob.verifiedOn)}.`
           : "We don't have a verification date on record for this rule."}
       </footer>
     </section>
