@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
 import {
   DUPLICATE_MESSAGE,
   RATE_LIMIT_MAX,
@@ -9,6 +10,9 @@ import {
 } from "@/lib/requests.schema";
 import { PublicError } from "@/lib/public-error";
 import { MIN_IP_HASH_SECRET_LENGTH, hashIp } from "@/lib/ip-hash";
+
+/** What `submit_municipality_request` reports back. */
+const submitOutcomeSchema = z.enum(["inserted", "duplicate", "rate_limited"]);
 
 /** Cloudflare always sets this on requests that reach a Worker. */
 function getClientIp(): string | undefined {
@@ -24,7 +28,8 @@ function getClientIp(): string | undefined {
  * Abuse controls: honeypot field, a unique index on (email, municipality,
  * state) that collapses duplicate submissions, and a rate limit keyed on
  * *both* email and a keyed hash of the IP (email alone is trivially
- * bypassed by varying the address entered in the form).
+ * bypassed by varying the address entered in the form). The limit is checked
+ * and the row inserted in a single database call.
  */
 export const createMunicipalityRequest = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => requestInputSchema.parse(data))
@@ -43,61 +48,27 @@ export const createMunicipalityRequest = createServerFn({ method: "POST" })
       );
     }
 
-    const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
-    const { count, error: countError } = await supabase
-      .from("municipality_requests")
-      .select("id", { count: "exact", head: true })
-      .ilike("email", email)
-      .gte("created_at", since);
-    if (countError) throw new Error(countError.message);
-    if ((count ?? 0) >= RATE_LIMIT_MAX) throw new PublicError(RATE_LIMIT_MESSAGE);
+    // Counts and inserts in one transaction so simultaneous submissions can't
+    // all pass the limit (see 20261217000000_atomic_request_rate_limit.sql).
+    const { data: outcome, error } = await supabase.rpc("submit_municipality_request", {
+      p_municipality: data.municipality,
+      p_state: data.state,
+      p_email: email,
+      p_details: data.details ?? null,
+      p_kind: data.kind,
+      p_ip_hash: ipHash ?? null,
+      p_max: RATE_LIMIT_MAX,
+      p_window_seconds: RATE_LIMIT_WINDOW_MS / 1000,
+    });
+    if (error) throw new Error(error.message);
 
-    if (ipHash) {
-      const { count: ipCount, error: ipCountError } = await supabase
-        .from("municipality_requests")
-        .select("id", { count: "exact", head: true })
-        .eq("ip_hash", ipHash)
-        .gte("created_at", since);
-      // Older databases (pre-ip_hash migration) have no `ip_hash` column —
-      // skip the IP check rather than breaking the endpoint.
-      if (ipCountError) {
-        if (!/(does not exist|schema cache)/i.test(ipCountError.message))
-          throw new Error(ipCountError.message);
-        console.warn(`Skipping IP rate limit: ${ipCountError.message}`);
-      } else if ((ipCount ?? 0) >= RATE_LIMIT_MAX) {
+    switch (submitOutcomeSchema.parse(outcome)) {
+      case "rate_limited":
         throw new PublicError(RATE_LIMIT_MESSAGE);
-      }
-    }
-
-    const row = {
-      municipality: data.municipality,
-      state: data.state,
-      email,
-      details: data.details ?? null,
-    };
-
-    let { error } = await supabase
-      .from("municipality_requests")
-      .insert({ ...row, kind: data.kind, ip_hash: ipHash ?? null });
-
-    // Older databases (pre-003 migration or pre-ip_hash migration) may be
-    // missing `kind` and/or `ip_hash`.
-    if (error && /(does not exist|schema cache)/i.test(error.message)) {
-      ({ error } = await supabase
-        .from("municipality_requests")
-        .insert({ ...row, kind: data.kind }));
-    }
-    if (error && /(does not exist|schema cache)/i.test(error.message)) {
-      ({ error } = await supabase.from("municipality_requests").insert(row));
-    }
-
-    if (error) {
-      // 23505 = unique violation from municipality_requests_unique_idx.
-      if (error.code === "23505") {
+      case "duplicate":
         console.warn(DUPLICATE_MESSAGE);
         return { ok: true, duplicate: true };
-      }
-      throw new Error(error.message);
+      case "inserted":
+        return { ok: true, duplicate: false };
     }
-    return { ok: true, duplicate: false };
   });
