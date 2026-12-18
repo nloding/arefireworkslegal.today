@@ -31,6 +31,18 @@ begin
     perform pg_advisory_xact_lock(2, hashtext(p_ip_hash));
   end if;
 
+  -- A repeat of an existing request is reported as a duplicate even when a
+  -- quota is full. Same-email submissions hold the same lock, so this can't race.
+  if exists (
+    select 1 from public.municipality_requests
+    where lower(email) = lower(p_email)
+      and lower(municipality) = lower(p_municipality)
+      and lower(state) = lower(p_state)
+      and kind = p_kind
+  ) then
+    return 'duplicate';
+  end if;
+
   if (
     select count(*) from public.municipality_requests
     where lower(email) = lower(p_email) and created_at >= v_since
@@ -51,7 +63,7 @@ begin
     values
       (p_municipality, p_state, p_email, p_details, p_kind, p_ip_hash);
   exception when unique_violation then
-    -- municipality_requests_unique_idx: this person already asked for this town.
+    -- Backstop for municipality_requests_unique_idx.
     return 'duplicate';
   end;
   return 'inserted';
