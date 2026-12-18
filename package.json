@@ -3,6 +3,7 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "packageManager": "bun@1.3.6",
   "scripts": {
     "dev": "vite dev",
     "build": "bun run scripts/generate-sitemap.ts && vite build",
@@ -11,6 +12,7 @@
     "preview:cf": "bun run build && wrangler dev",
     "deploy": "bun run build && wrangler deploy",
     "lint": "eslint .",
+    "test": "vitest run",
     "format": "prettier --write .",
     "migrate": "bun run scripts/run-migrations.ts"
   },
