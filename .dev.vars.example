@@ -10,3 +10,16 @@ APP_SUPABASE_SECRET_KEY=
 # too short, requests still go through but the per-IP rate limit is skipped.
 # Changing it resets per-IP rate-limit history (at most one hour's worth).
 APP_IP_HASH_SECRET=
+
+# Each new town request opens (or comments on) a public GitHub issue without
+# the requester's email or details (src/lib/request-issues.server.ts). If
+# either value is missing, requests still go through and no issue is filed.
+# APP_GITHUB_TOKEN: fine-grained personal access token with access to only the
+# repo below and "Issues: Read and write" permission.
+# APP_GITHUB_REPO: owner/name of the repo, e.g. nloding/arefireworkslegal.today
+# (use a scratch repo when testing locally).
+# The labels must exist in that repo first:
+#   gh label create add-municipality --repo <owner/name> --description "Visitor asked us to add a town"
+#   gh label create rules-correction --repo <owner/name> --description "Visitor reported incorrect rules"
+APP_GITHUB_TOKEN=
+APP_GITHUB_REPO=
