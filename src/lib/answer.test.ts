@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, coversDay, wrapsMidnight, formatTimeRange } from "./answer";
+import { evaluate, coversDay, wrapsMidnight, formatTimeRange, townRules } from "./answer";
 import type { RegulationBlob } from "@/data/regulations";
 
 function blob(dates: RegulationBlob["dates"]): RegulationBlob {
@@ -101,5 +101,27 @@ describe("formatTimeRange", () => {
   it("formats 24h strings as 12h", () => {
     expect(formatTimeRange("1100", "2345")).toBe("11:00 AM – 11:45 PM");
     expect(formatTimeRange("0000", "0100")).toBe("12:00 AM – 1:00 AM");
+  });
+});
+
+describe("townRules", () => {
+  const municipal = blob([]);
+  const state: RegulationBlob = { ...blob([]), scope: "state", stateName: "Michigan" };
+
+  it("answers from the town's own rule when there is one", () => {
+    expect(townRules({ municipal, state })).toEqual({ kind: "municipal", rule: municipal, state });
+    expect(townRules({ municipal, state: null })).toEqual({
+      kind: "municipal",
+      rule: municipal,
+      state: null,
+    });
+  });
+
+  it("falls back to the statewide rule when the town has none", () => {
+    expect(townRules({ municipal: null, state })).toEqual({ kind: "state-only", rule: state });
+  });
+
+  it("reports no rules when neither exists", () => {
+    expect(townRules({ municipal: null, state: null })).toEqual({ kind: "none" });
   });
 });

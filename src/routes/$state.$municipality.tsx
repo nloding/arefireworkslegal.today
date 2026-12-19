@@ -15,7 +15,7 @@ import { getRegulation } from "@/lib/regulations.functions";
 import { getMunicipalityBySlug } from "@/lib/municipalities.functions";
 import { loadTown } from "@/lib/town-loader";
 import { titleFromSlug } from "@/lib/municipality-url";
-import { evaluate } from "@/lib/answer";
+import { evaluate, townRules } from "@/lib/answer";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
 import { canonicalHead } from "@/lib/seo";
 
@@ -55,7 +55,6 @@ function TownAnswer() {
 
   const fetchRegulation = useServerFn(getRegulation);
 
-  const [showRequestForm, setShowRequestForm] = useState(false);
   const [showReportForm, setShowReportForm] = useState(false);
   const requestRef = useRef<HTMLDivElement>(null);
   const reportRef = useRef<HTMLDivElement>(null);
@@ -69,17 +68,14 @@ function TownAnswer() {
     staleTime: 5 * 60_000,
   });
 
-  const loading = regulationQuery.isPending;
-  const failed = regulationQuery.isError;
-  const municipal = regulationQuery.data?.municipal ?? null;
-  const stateBlob = regulationQuery.data?.state ?? null;
-  const operative = municipal ?? stateBlob;
+  const rules = regulationQuery.data ? townRules(regulationQuery.data) : null;
 
-  const reveal = (setter: (v: boolean) => void, ref: React.RefObject<HTMLDivElement | null>) => {
-    setter(true);
-    requestAnimationFrame(() =>
-      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
+  const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const revealReportForm = () => {
+    setShowReportForm(true);
+    requestAnimationFrame(() => scrollTo(reportRef));
   };
 
   return (
@@ -88,41 +84,45 @@ function TownAnswer() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-4xl px-6 pb-16 pt-12 sm:pt-20 flex-1">
-        {loading && (
+        {regulationQuery.isPending && (
           <section className="rounded-3xl border border-border/60 bg-card p-12 text-center shadow-sm">
             <Loader2 className="w-8 h-8 mx-auto animate-spin text-muted-foreground" />
             <p className="mt-4 text-muted-foreground">Checking the rules for {town.name}…</p>
           </section>
         )}
 
-        {!loading && failed && <ErrorPanel />}
+        {regulationQuery.isError && <ErrorPanel />}
 
-        {!loading && !failed && operative && (
+        {rules && rules.kind !== "none" && (
           <div className="space-y-8">
             <AnswerHero
               municipality={town.name}
               state={stateName}
-              result={evaluate(operative)}
-              scope={operative.scope}
+              result={evaluate(rules.rule)}
+              scope={rules.rule.scope}
               stateName={stateName}
-              onRequestLocal={municipal ? undefined : () => reveal(setShowRequestForm, requestRef)}
+              onRequestLocal={rules.kind === "state-only" ? () => scrollTo(requestRef) : undefined}
             />
 
-            {municipal && <StatuteBlock blob={municipal} />}
-            {stateBlob && (
-              <StatuteBlock
-                blob={stateBlob}
-                variant={municipal ? "secondary" : "primary"}
-                {...(municipal
-                  ? { eyebrow: "For context", title: `The ${stateName} statewide rules` }
-                  : {})}
-              />
-            )}
-
-            {!municipal && showRequestForm && (
-              <div ref={requestRef}>
-                <RequestForm municipality={town.name} state={stateName} />
-              </div>
+            {rules.kind === "municipal" ? (
+              <>
+                <StatuteBlock blob={rules.rule} />
+                {rules.state && (
+                  <StatuteBlock
+                    blob={rules.state}
+                    variant="secondary"
+                    eyebrow="For context"
+                    title={`The ${stateName} statewide rules`}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <StatuteBlock blob={rules.rule} variant="primary" />
+                <div ref={requestRef}>
+                  <RequestForm municipality={town.name} state={stateName} />
+                </div>
+              </>
             )}
 
             <LegalDisclaimer className="max-w-2xl mx-auto text-center" />
@@ -136,7 +136,7 @@ function TownAnswer() {
                     type="button"
                     variant="outline"
                     className="rounded-xl"
-                    onClick={() => reveal(setShowReportForm, reportRef)}
+                    onClick={revealReportForm}
                   >
                     Report incorrect regulations
                   </Button>
@@ -150,7 +150,7 @@ function TownAnswer() {
           </div>
         )}
 
-        {!loading && !failed && !operative && (
+        {rules?.kind === "none" && (
           <div className="space-y-8">
             <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
               <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">

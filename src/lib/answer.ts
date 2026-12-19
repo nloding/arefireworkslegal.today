@@ -1,4 +1,19 @@
-import type { RegulationBlob, RegulationDate } from "@/data/regulations";
+import type { RegulationBlob, RegulationDate, RegulationResult } from "@/data/regulations";
+
+/**
+ * Which rules a town page answers from. The town's own rule wins over the
+ * statewide one; without its own rule, the page asks visitors to request it.
+ */
+export type TownRules =
+  | { kind: "municipal"; rule: RegulationBlob; state: RegulationBlob | null }
+  | { kind: "state-only"; rule: RegulationBlob }
+  | { kind: "none" };
+
+export function townRules(result: RegulationResult): TownRules {
+  if (result.municipal) return { kind: "municipal", rule: result.municipal, state: result.state };
+  if (result.state) return { kind: "state-only", rule: result.state };
+  return { kind: "none" };
+}
 
 /**
  * All evaluation happens against the visitor's own clock. The app is
