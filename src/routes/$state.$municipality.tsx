@@ -13,13 +13,17 @@ import { Button } from "@/components/ui/button";
 import { STATES } from "@/data/states";
 import { getRegulation } from "@/lib/regulations.functions";
 import { getMunicipalityBySlug } from "@/lib/municipalities.functions";
+import { loadTown } from "@/lib/town-loader";
 import { titleFromSlug } from "@/lib/municipality-url";
 import { evaluate } from "@/lib/answer";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
 import { canonicalHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/$state/$municipality")({
-  ssr: false,
+  // The town lookup runs on the server so unknown towns get a real 404; the
+  // answer itself still renders in the browser, against the visitor's clock.
+  ssr: "data-only",
+  loader: ({ params }) => loadTown(params, getMunicipalityBySlug),
   head: ({ params }) => {
     const stateName =
       STATES.find((s) => s.code === params.state.toUpperCase())?.name ?? params.state.toUpperCase();
@@ -44,11 +48,11 @@ export const Route = createFileRoute("/$state/$municipality")({
 });
 
 function TownAnswer() {
-  const { state, municipality: slug } = Route.useParams();
+  const { state } = Route.useParams();
+  const town = Route.useLoaderData();
   const stateCode = state.toUpperCase();
   const stateName = STATES.find((s) => s.code === stateCode)?.name ?? stateCode;
 
-  const lookup = useServerFn(getMunicipalityBySlug);
   const fetchRegulation = useServerFn(getRegulation);
 
   const [showRequestForm, setShowRequestForm] = useState(false);
@@ -56,27 +60,17 @@ function TownAnswer() {
   const requestRef = useRef<HTMLDivElement>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
-  const townQuery = useQuery({
-    queryKey: ["municipality", stateCode, slug],
-    queryFn: () => lookup({ data: { state: stateCode, slug } }),
-    staleTime: 60 * 60_000,
-  });
-
-  const town = townQuery.data ?? null;
-  const townName = town?.name ?? titleFromSlug(slug);
-
   const regulationQuery = useQuery({
-    queryKey: ["regulation", town?.id],
+    queryKey: ["regulation", town.id],
     queryFn: () =>
       fetchRegulation({
-        data: { municipalityId: town!.id, stateCode, stateName },
+        data: { municipalityId: town.id, stateCode, stateName },
       }),
-    enabled: Boolean(town),
     staleTime: 5 * 60_000,
   });
 
-  const loading = townQuery.isPending || (Boolean(town) && regulationQuery.isPending);
-  const failed = townQuery.isError || regulationQuery.isError;
+  const loading = regulationQuery.isPending;
+  const failed = regulationQuery.isError;
   const municipal = regulationQuery.data?.municipal ?? null;
   const stateBlob = regulationQuery.data?.state ?? null;
   const operative = municipal ?? stateBlob;
@@ -97,25 +91,13 @@ function TownAnswer() {
         {loading && (
           <section className="rounded-3xl border border-border/60 bg-card p-12 text-center shadow-sm">
             <Loader2 className="w-8 h-8 mx-auto animate-spin text-muted-foreground" />
-            <p className="mt-4 text-muted-foreground">Checking the rules for {townName}…</p>
+            <p className="mt-4 text-muted-foreground">Checking the rules for {town.name}…</p>
           </section>
         )}
 
         {!loading && failed && <ErrorPanel />}
 
-        {!loading && !failed && !town && (
-          <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
-            <h1 className="font-serif text-3xl sm:text-5xl leading-tight">
-              We couldn't find that town.
-            </h1>
-            <p className="mt-4 text-muted-foreground">
-              The link may be mistyped, or {townName} isn't in our list for {stateName} yet.
-            </p>
-            <StartOver className="mt-8" label="Start over" />
-          </section>
-        )}
-
-        {!loading && !failed && town && operative && (
+        {!loading && !failed && operative && (
           <div className="space-y-8">
             <AnswerHero
               municipality={town.name}
@@ -168,7 +150,7 @@ function TownAnswer() {
           </div>
         )}
 
-        {!loading && !failed && town && !operative && (
+        {!loading && !failed && !operative && (
           <div className="space-y-8">
             <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
               <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">
