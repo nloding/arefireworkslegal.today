@@ -1,9 +1,8 @@
 /**
  * Shared parser for the Census Bureau "subcounty incorporated places"
- * population-estimates CSVs in data/census/*.csv. Used by both
- * scripts/seed-municipalities.ts (generates Supabase seed migrations) and
- * scripts/generate-sitemap.ts (generates public/sitemap.xml) so the two
- * never drift on what counts as a valid row or how names get slugified.
+ * population-estimates CSVs in data/census/*.csv. Used by
+ * scripts/seed-municipalities.ts (generates Supabase seed migrations) to
+ * decide what counts as a valid row and how names get slugified.
  *
  * The CSV's first column looks like: "Addison village, Michigan"
  * i.e. "<Name> <designation>, <State>" - the designation (city/village/town/
