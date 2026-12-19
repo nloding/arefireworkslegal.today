@@ -75,7 +75,7 @@ function keyMarker(key: string): string {
 
 /** Breaks @mentions and #references in plain-text titles with a zero-width space. */
 function defuseTitleText(text: string): string {
-  return toSingleLine(text).replace(/[@#]/g, "$&​");
+  return toSingleLine(text).replace(/[@#]/g, "$&\u200B");
 }
 
 export function requestIssueTitle(request: NewRequest): string {

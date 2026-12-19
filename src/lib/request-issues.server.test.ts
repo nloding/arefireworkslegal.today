@@ -98,7 +98,7 @@ describe("requestIssueTitle", () => {
     const title = requestIssueTitle({ ...springfield, municipality: "@octocat #1" });
 
     expect(title).not.toMatch(/@octocat|#1/);
-    expect(title.replaceAll("​", "")).toBe("Request to add: @octocat #1, Illinois");
+    expect(title.replaceAll("\u200B", "")).toBe("Request to add: @octocat #1, Illinois");
   });
 
   it("keeps the title within GitHub's 256-character limit", () => {
