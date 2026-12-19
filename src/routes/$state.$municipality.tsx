@@ -38,25 +38,6 @@ export const Route = createFileRoute("/$state/$municipality")({
         ...canonicalHead(path).meta,
       ],
       links: canonicalHead(path).links,
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: `Are fireworks legal today in ${town}, ${stateName}?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Check the current rules and permitted hours for ${town}, ${stateName}.`,
-                },
-              },
-            ],
-          }),
-        },
-      ],
     };
   },
   component: TownAnswer,
