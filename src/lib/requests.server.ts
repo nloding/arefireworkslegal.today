@@ -1,8 +1,9 @@
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/integrations/supabase/client.server";
 import { MIN_IP_HASH_SECRET_LENGTH, hashIp } from "@/lib/ip-hash";
 import { PublicError } from "@/lib/public-error";
+import { notifyNewRequest } from "@/lib/request-issues.server";
 import {
   DUPLICATE_MESSAGE,
   RATE_LIMIT_MAX,
@@ -23,6 +24,19 @@ function getClientIp(): string | undefined {
 }
 
 /**
+ * Cloudflare's `waitUntil`, which Nitro attaches to the request so work can
+ * finish after the response is sent. Absent in other runtimes.
+ */
+function getWaitUntil(): ((promise: Promise<unknown>) => void) | undefined {
+  const request = getRequest();
+  if (!("waitUntil" in request) || typeof request.waitUntil !== "function") return undefined;
+  const { waitUntil } = request;
+  return (promise) => {
+    waitUntil.call(request, promise);
+  };
+}
+
+/**
  * Record a user request for us to add rules for a municipality.
  * Backend-only: uses the secret-key Supabase client.
  * Abuse controls: honeypot field, a unique index on (email, municipality,
@@ -30,6 +44,8 @@ function getClientIp(): string | undefined {
  * *both* email and a keyed hash of the IP (email alone is trivially
  * bypassed by varying the address entered in the form). The limit is checked
  * and the row inserted in a single database call.
+ * Each newly saved request is also filed as a GitHub issue without the
+ * requester's email or details (src/lib/request-issues.server.ts).
  */
 export async function submitMunicipalityRequest(
   data: z.output<typeof requestInputSchema>,
@@ -68,6 +84,15 @@ export async function submitMunicipalityRequest(
       console.warn(DUPLICATE_MESSAGE);
       return { ok: true, duplicate: true };
     case "inserted":
+      await notifyNewRequest(
+        {
+          kind: data.kind,
+          municipality: data.municipality,
+          state: data.state,
+          receivedAt: new Date(),
+        },
+        { waitUntil: getWaitUntil() },
+      );
       return { ok: true, duplicate: false };
   }
 }
