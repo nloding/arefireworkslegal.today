@@ -21,6 +21,11 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      - name: Generate sitemap from the database
+        run: bun run sitemap
+        env:
+          APP_SUPABASE_URL: ${{ secrets.APP_SUPABASE_URL }}
+          APP_SUPABASE_SECRET_KEY: ${{ secrets.APP_SUPABASE_SECRET_KEY }}
       - run: bun run build
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3

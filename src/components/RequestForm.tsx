@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,6 +36,9 @@ export function RequestForm({
   const isCorrection = mode === "correction";
   const asksForTown = municipality === undefined;
   const townLabel = municipality ?? "your town";
+  // A page can show a request and a correction form at once, so field ids are per instance.
+  const idPrefix = useId();
+  const fieldId = (name: keyof FormValues) => `${idPrefix}-${name}`;
   /** The town name that was sent, once the request succeeds. */
   const [submittedTown, setSubmittedTown] = useState<string | null>(null);
   const {
@@ -117,17 +120,17 @@ export function RequestForm({
 
       {/* Honeypot — hidden from people, irresistible to bots. */}
       <div className="hidden" aria-hidden>
-        <label htmlFor="website">Website</label>
-        <input id="website" tabIndex={-1} autoComplete="off" {...register("website")} />
+        <label htmlFor={fieldId("website")}>Website</label>
+        <input id={fieldId("website")} tabIndex={-1} autoComplete="off" {...register("website")} />
       </div>
 
       {asksForTown && (
         <div className="space-y-2">
-          <Label htmlFor="municipality" className="text-sm font-medium">
+          <Label htmlFor={fieldId("municipality")} className="text-sm font-medium">
             Your city or town
           </Label>
           <Input
-            id="municipality"
+            id={fieldId("municipality")}
             autoComplete="address-level2"
             placeholder="e.g. Springfield"
             className="h-12 bg-background border-border/70 rounded-xl"
@@ -140,11 +143,11 @@ export function RequestForm({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium">
+        <Label htmlFor={fieldId("email")} className="text-sm font-medium">
           Your email
         </Label>
         <Input
-          id="email"
+          id={fieldId("email")}
           type="email"
           placeholder="you@example.com"
           className="h-12 bg-background border-border/70 rounded-xl"
@@ -159,12 +162,12 @@ export function RequestForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="details" className="text-sm font-medium">
+        <Label htmlFor={fieldId("details")} className="text-sm font-medium">
           {isCorrection ? "What's wrong?" : "Anything you can tell us"}{" "}
           <span className="text-muted-foreground font-normal">(optional)</span>
         </Label>
         <Textarea
-          id="details"
+          id={fieldId("details")}
           rows={5}
           placeholder={
             isCorrection

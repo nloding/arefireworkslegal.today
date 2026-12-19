@@ -13,13 +13,17 @@ import { Button } from "@/components/ui/button";
 import { STATES } from "@/data/states";
 import { getRegulation } from "@/lib/regulations.functions";
 import { getMunicipalityBySlug } from "@/lib/municipalities.functions";
+import { loadTown } from "@/lib/town-loader";
 import { titleFromSlug } from "@/lib/municipality-url";
-import { evaluate } from "@/lib/answer";
+import { evaluate, townPage } from "@/lib/answer";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
 import { canonicalHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/$state/$municipality")({
-  ssr: false,
+  // The town lookup runs on the server so unknown towns get a real 404; the
+  // answer itself still renders in the browser, against the visitor's clock.
+  ssr: "data-only",
+  loader: ({ params }) => loadTown(params, getMunicipalityBySlug),
   head: ({ params }) => {
     const stateName =
       STATES.find((s) => s.code === params.state.toUpperCase())?.name ?? params.state.toUpperCase();
@@ -38,73 +42,40 @@ export const Route = createFileRoute("/$state/$municipality")({
         ...canonicalHead(path).meta,
       ],
       links: canonicalHead(path).links,
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: `Are fireworks legal today in ${town}, ${stateName}?`,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Check the current rules and permitted hours for ${town}, ${stateName}.`,
-                },
-              },
-            ],
-          }),
-        },
-      ],
     };
   },
   component: TownAnswer,
 });
 
 function TownAnswer() {
-  const { state, municipality: slug } = Route.useParams();
+  const { state } = Route.useParams();
+  const town = Route.useLoaderData();
   const stateCode = state.toUpperCase();
   const stateName = STATES.find((s) => s.code === stateCode)?.name ?? stateCode;
 
-  const lookup = useServerFn(getMunicipalityBySlug);
   const fetchRegulation = useServerFn(getRegulation);
 
-  const [showRequestForm, setShowRequestForm] = useState(false);
   const [showReportForm, setShowReportForm] = useState(false);
   const requestRef = useRef<HTMLDivElement>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
-  const townQuery = useQuery({
-    queryKey: ["municipality", stateCode, slug],
-    queryFn: () => lookup({ data: { state: stateCode, slug } }),
-    staleTime: 60 * 60_000,
-  });
-
-  const town = townQuery.data ?? null;
-  const townName = town?.name ?? titleFromSlug(slug);
-
   const regulationQuery = useQuery({
-    queryKey: ["regulation", town?.id],
+    queryKey: ["regulation", town.id],
     queryFn: () =>
       fetchRegulation({
-        data: { municipalityId: town!.id, stateCode, stateName },
+        data: { municipalityId: town.id, stateCode, stateName },
       }),
-    enabled: Boolean(town),
     staleTime: 5 * 60_000,
   });
 
-  const loading = townQuery.isPending || (Boolean(town) && regulationQuery.isPending);
-  const failed = townQuery.isError || regulationQuery.isError;
-  const municipal = regulationQuery.data?.municipal ?? null;
-  const stateBlob = regulationQuery.data?.state ?? null;
-  const operative = municipal ?? stateBlob;
+  const page = townPage(regulationQuery);
 
-  const reveal = (setter: (v: boolean) => void, ref: React.RefObject<HTMLDivElement | null>) => {
-    setter(true);
-    requestAnimationFrame(() =>
-      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
+  const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const revealReportForm = () => {
+    setShowReportForm(true);
+    requestAnimationFrame(() => scrollTo(reportRef));
   };
 
   return (
@@ -113,53 +84,45 @@ function TownAnswer() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-4xl px-6 pb-16 pt-12 sm:pt-20 flex-1">
-        {loading && (
+        {page.kind === "loading" && (
           <section className="rounded-3xl border border-border/60 bg-card p-12 text-center shadow-sm">
             <Loader2 className="w-8 h-8 mx-auto animate-spin text-muted-foreground" />
-            <p className="mt-4 text-muted-foreground">Checking the rules for {townName}…</p>
+            <p className="mt-4 text-muted-foreground">Checking the rules for {town.name}…</p>
           </section>
         )}
 
-        {!loading && failed && <ErrorPanel />}
+        {page.kind === "error" && <ErrorPanel />}
 
-        {!loading && !failed && !town && (
-          <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
-            <h1 className="font-serif text-3xl sm:text-5xl leading-tight">
-              We couldn't find that town.
-            </h1>
-            <p className="mt-4 text-muted-foreground">
-              The link may be mistyped, or {townName} isn't in our list for {stateName} yet.
-            </p>
-            <StartOver className="mt-8" label="Start over" />
-          </section>
-        )}
-
-        {!loading && !failed && town && operative && (
+        {(page.kind === "municipal" || page.kind === "state-only") && (
           <div className="space-y-8">
             <AnswerHero
               municipality={town.name}
               state={stateName}
-              result={evaluate(operative)}
-              scope={operative.scope}
+              result={evaluate(page.rule)}
+              scope={page.rule.scope}
               stateName={stateName}
-              onRequestLocal={municipal ? undefined : () => reveal(setShowRequestForm, requestRef)}
+              onRequestLocal={page.kind === "state-only" ? () => scrollTo(requestRef) : undefined}
             />
 
-            {municipal && <StatuteBlock blob={municipal} />}
-            {stateBlob && (
-              <StatuteBlock
-                blob={stateBlob}
-                variant={municipal ? "secondary" : "primary"}
-                {...(municipal
-                  ? { eyebrow: "For context", title: `The ${stateName} statewide rules` }
-                  : {})}
-              />
-            )}
-
-            {!municipal && showRequestForm && (
-              <div ref={requestRef}>
-                <RequestForm municipality={town.name} state={stateName} />
-              </div>
+            {page.kind === "municipal" ? (
+              <>
+                <StatuteBlock blob={page.rule} />
+                {page.state && (
+                  <StatuteBlock
+                    blob={page.state}
+                    variant="secondary"
+                    eyebrow="For context"
+                    title={`The ${stateName} statewide rules`}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <StatuteBlock blob={page.rule} variant="primary" />
+                <div ref={requestRef}>
+                  <RequestForm municipality={town.name} state={stateName} />
+                </div>
+              </>
             )}
 
             <LegalDisclaimer className="max-w-2xl mx-auto text-center" />
@@ -173,7 +136,7 @@ function TownAnswer() {
                     type="button"
                     variant="outline"
                     className="rounded-xl"
-                    onClick={() => reveal(setShowReportForm, reportRef)}
+                    onClick={revealReportForm}
                   >
                     Report incorrect regulations
                   </Button>
@@ -187,7 +150,7 @@ function TownAnswer() {
           </div>
         )}
 
-        {!loading && !failed && town && !operative && (
+        {page.kind === "none" && (
           <div className="space-y-8">
             <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
               <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">

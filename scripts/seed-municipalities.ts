@@ -11,7 +11,7 @@
  *
  * CSV parsing, slugify and same-name disambiguation live in
  * scripts/lib/census-municipalities.ts (county lookup in
- * scripts/lib/census-counties.ts), shared with scripts/generate-sitemap.ts.
+ * scripts/lib/census-counties.ts).
  */
 
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";

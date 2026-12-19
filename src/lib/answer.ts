@@ -1,4 +1,35 @@
-import type { RegulationBlob, RegulationDate } from "@/data/regulations";
+import type { RegulationBlob, RegulationDate, RegulationResult } from "@/data/regulations";
+
+/**
+ * Which rules a town page answers from. The town's own rule wins over the
+ * statewide one; without its own rule, the page asks visitors to request it.
+ */
+export type TownRules =
+  | { kind: "municipal"; rule: RegulationBlob; state: RegulationBlob | null }
+  | { kind: "state-only"; rule: RegulationBlob }
+  | { kind: "none" };
+
+export function townRules(result: RegulationResult): TownRules {
+  if (result.municipal) return { kind: "municipal", rule: result.municipal, state: result.state };
+  if (result.state) return { kind: "state-only", rule: result.state };
+  return { kind: "none" };
+}
+
+/** What a town page shows. Exactly one state applies, so an error never sits beside an answer. */
+export type TownPage = { kind: "loading" } | { kind: "error" } | TownRules;
+
+/**
+ * A failed refresh keeps the previous data alongside the error; the error
+ * wins so a stale answer is never shown.
+ */
+export function townPage(query: {
+  status: "pending" | "error" | "success";
+  data?: RegulationResult;
+}): TownPage {
+  if (query.status === "pending") return { kind: "loading" };
+  if (query.status === "error" || !query.data) return { kind: "error" };
+  return townRules(query.data);
+}
 
 /**
  * All evaluation happens against the visitor's own clock. The app is

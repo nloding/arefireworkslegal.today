@@ -1,45 +1,43 @@
 #!/usr/bin/env bun
 /**
- * Generates public/sitemap.xml from the same Census CSVs that seed
- * public.municipalities (data/census/*.csv), via the shared parser in
- * scripts/lib/census-municipalities.ts (including same-name disambiguation,
- * so qualified slugs match the seed). Runs at build time (see the
- * `build` script in package.json) so the sitemap always matches the
- * currently-seeded town slugs without a live Supabase call.
+ * Writes public/sitemap.xml: the home page, /why, and every town in
+ * public.municipalities, whether or not we have rules for it yet.
+ *
+ * The deploy job runs this before the build (see
+ * .github/workflows/deploy.yml), so the sitemap matches the database at
+ * deploy time. Requires APP_SUPABASE_URL and APP_SUPABASE_SECRET_KEY; Bun
+ * loads them from .env locally. Exits non-zero if the query fails or finds no
+ * towns, so a deploy never ships an empty or partial sitemap.
  */
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { disambiguate, parseMunicipalityRows } from "./lib/census-municipalities";
-import { loadCountyResolver } from "./lib/census-counties";
+import { getSupabaseAdmin } from "../src/integrations/supabase/client.server";
 import { SITE_URL } from "../src/lib/seo";
+import { fetchAllTowns, sitemapXml, townPath, type TownRow } from "./lib/sitemap";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const censusDir = join(rootDir, "data", "census");
-const outPath = join(rootDir, "public", "sitemap.xml");
+const outPath = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sitemap.xml");
 
-function collectTownPaths(): string[] {
-  const countyOf = loadCountyResolver();
-  const csvFiles = readdirSync(censusDir)
-    .filter((entry) => entry.toLowerCase().endsWith(".csv"))
-    .sort();
-
-  return csvFiles.flatMap((file) => {
-    const raw = readFileSync(join(censusDir, file), "utf-8");
-    const { municipalities } = disambiguate(parseMunicipalityRows(raw), countyOf);
-    return municipalities.map((m) => `/${m.stateCode.toLowerCase()}/${m.slug}`);
+async function main() {
+  const supabase = getSupabaseAdmin();
+  const towns = await fetchAllTowns(async (from, to) => {
+    const { data, error, count } = await supabase
+      .from("municipalities")
+      .select("state_code, slug", { count: "exact" })
+      .order("state_code")
+      .order("slug")
+      .range(from, to);
+    if (error) throw new Error(`Reading municipalities failed: ${error.message}`);
+    return { rows: (data ?? []) as TownRow[], total: count ?? 0 };
   });
-}
 
-function main() {
-  const paths = ["/", "/why", ...collectTownPaths()];
-
-  const urls = paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n");
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
-
-  writeFileSync(outPath, xml, "utf-8");
+  const paths = ["/", "/why", ...towns.map(townPath)];
+  writeFileSync(outPath, sitemapXml(SITE_URL, paths), "utf-8");
   console.log(`Wrote ${paths.length} URLs to ${outPath}`);
 }
 
-main();
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -16,6 +16,9 @@ dist-ssr
 .nitro
 *.local
 
+# Generated at deploy time from the database (scripts/generate-sitemap.ts)
+public/sitemap.xml
+
 # Secrets
 .env
 .env.*
