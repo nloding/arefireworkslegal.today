@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, coversDay, wrapsMidnight, formatTimeRange, townRules } from "./answer";
+import { evaluate, coversDay, wrapsMidnight, formatTimeRange, townPage, townRules } from "./answer";
 import type { RegulationBlob } from "@/data/regulations";
 
 function blob(dates: RegulationBlob["dates"]): RegulationBlob {
@@ -123,5 +123,25 @@ describe("townRules", () => {
 
   it("reports no rules when neither exists", () => {
     expect(townRules({ municipal: null, state: null })).toEqual({ kind: "none" });
+  });
+});
+
+describe("townPage", () => {
+  const result = { municipal: null, state: { ...blob([]), scope: "state" as const } };
+
+  it("shows loading while the first fetch is pending", () => {
+    expect(townPage({ status: "pending" })).toEqual({ kind: "loading" });
+  });
+
+  it("shows the rules once loaded", () => {
+    expect(townPage({ status: "success", data: result })).toEqual({
+      kind: "state-only",
+      rule: result.state,
+    });
+  });
+
+  it("shows only the error when a refresh fails, even with cached data", () => {
+    expect(townPage({ status: "error", data: result })).toEqual({ kind: "error" });
+    expect(townPage({ status: "error" })).toEqual({ kind: "error" });
   });
 });

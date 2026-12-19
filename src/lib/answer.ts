@@ -15,6 +15,22 @@ export function townRules(result: RegulationResult): TownRules {
   return { kind: "none" };
 }
 
+/** What a town page shows. Exactly one state applies, so an error never sits beside an answer. */
+export type TownPage = { kind: "loading" } | { kind: "error" } | TownRules;
+
+/**
+ * A failed refresh keeps the previous data alongside the error; the error
+ * wins so a stale answer is never shown.
+ */
+export function townPage(query: {
+  status: "pending" | "error" | "success";
+  data?: RegulationResult;
+}): TownPage {
+  if (query.status === "pending") return { kind: "loading" };
+  if (query.status === "error" || !query.data) return { kind: "error" };
+  return townRules(query.data);
+}
+
 /**
  * All evaluation happens against the visitor's own clock. The app is
  * client-rendered on purpose, so "now" is always the browser's local time.

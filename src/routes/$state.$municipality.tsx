@@ -15,7 +15,7 @@ import { getRegulation } from "@/lib/regulations.functions";
 import { getMunicipalityBySlug } from "@/lib/municipalities.functions";
 import { loadTown } from "@/lib/town-loader";
 import { titleFromSlug } from "@/lib/municipality-url";
-import { evaluate, townRules } from "@/lib/answer";
+import { evaluate, townPage } from "@/lib/answer";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/public-error";
 import { canonicalHead } from "@/lib/seo";
 
@@ -68,7 +68,7 @@ function TownAnswer() {
     staleTime: 5 * 60_000,
   });
 
-  const rules = regulationQuery.data ? townRules(regulationQuery.data) : null;
+  const page = townPage(regulationQuery);
 
   const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -84,32 +84,32 @@ function TownAnswer() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-4xl px-6 pb-16 pt-12 sm:pt-20 flex-1">
-        {regulationQuery.isPending && (
+        {page.kind === "loading" && (
           <section className="rounded-3xl border border-border/60 bg-card p-12 text-center shadow-sm">
             <Loader2 className="w-8 h-8 mx-auto animate-spin text-muted-foreground" />
             <p className="mt-4 text-muted-foreground">Checking the rules for {town.name}…</p>
           </section>
         )}
 
-        {regulationQuery.isError && <ErrorPanel />}
+        {page.kind === "error" && <ErrorPanel />}
 
-        {rules && rules.kind !== "none" && (
+        {(page.kind === "municipal" || page.kind === "state-only") && (
           <div className="space-y-8">
             <AnswerHero
               municipality={town.name}
               state={stateName}
-              result={evaluate(rules.rule)}
-              scope={rules.rule.scope}
+              result={evaluate(page.rule)}
+              scope={page.rule.scope}
               stateName={stateName}
-              onRequestLocal={rules.kind === "state-only" ? () => scrollTo(requestRef) : undefined}
+              onRequestLocal={page.kind === "state-only" ? () => scrollTo(requestRef) : undefined}
             />
 
-            {rules.kind === "municipal" ? (
+            {page.kind === "municipal" ? (
               <>
-                <StatuteBlock blob={rules.rule} />
-                {rules.state && (
+                <StatuteBlock blob={page.rule} />
+                {page.state && (
                   <StatuteBlock
-                    blob={rules.state}
+                    blob={page.state}
                     variant="secondary"
                     eyebrow="For context"
                     title={`The ${stateName} statewide rules`}
@@ -118,7 +118,7 @@ function TownAnswer() {
               </>
             ) : (
               <>
-                <StatuteBlock blob={rules.rule} variant="primary" />
+                <StatuteBlock blob={page.rule} variant="primary" />
                 <div ref={requestRef}>
                   <RequestForm municipality={town.name} state={stateName} />
                 </div>
@@ -150,7 +150,7 @@ function TownAnswer() {
           </div>
         )}
 
-        {rules?.kind === "none" && (
+        {page.kind === "none" && (
           <div className="space-y-8">
             <section className="rounded-3xl border border-border/60 bg-card p-8 sm:p-12 text-center shadow-sm">
               <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">
