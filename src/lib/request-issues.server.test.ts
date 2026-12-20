@@ -221,6 +221,21 @@ describe("fileRequestIssue", () => {
     expect(calls.at(-1)?.url).toBe(`${API}/issues/42/comments`);
   });
 
+  it("keeps looking past the first 1,000 open issues", async () => {
+    const fullPages = Array.from({ length: 10 }, (_, page) =>
+      Array.from({ length: 100 }, (_, i) => ({ number: 1000 + page * 100 + i, body: "other" })),
+    );
+    const { calls, fetchImpl } = fakeGitHub(
+      respondWith([...fullPages, [await openIssueFor(springfield, 42)]]),
+    );
+
+    await fileRequestIssue(springfield, CONFIG, fetchImpl);
+
+    expect(calls.filter((c) => c.method === "GET")).toHaveLength(11);
+    expect(calls.at(-1)?.url).toBe(`${API}/issues/42/comments`);
+    expect(calls.some((c) => c.url === `${API}/issues`)).toBe(false);
+  });
+
   it("opens a new issue when only other towns have open issues", async () => {
     const { calls, fetchImpl } = fakeGitHub(
       respondWith([[await openIssueFor({ ...springfield, municipality: "Shelbyville" })]]),

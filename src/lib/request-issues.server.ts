@@ -25,8 +25,6 @@ const GITHUB_API = "https://api.github.com";
 /** GitHub rejects longer issue titles. */
 const MAX_TITLE_LENGTH = 256;
 const PAGE_SIZE = 100;
-/** Stop looking for a matching issue after this many pages and open a new one. */
-const MAX_PAGES = 10;
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 /** The non-personal parts of a newly saved request. */
@@ -163,14 +161,19 @@ function createClient(config: GitHubConfig, fetchImpl: typeof fetch): GitHubClie
     });
 }
 
-/** The open issue with this label whose body carries this key, if any. */
+/**
+ * The open issue with this label whose body carries this key, if any. Reads
+ * every page. GITHUB_TIMEOUT_MS bounds this together with the comment or new
+ * issue that follows, so a lookup that runs out of time files nothing (the
+ * failure is logged).
+ */
 async function findOpenIssue(
   github: GitHubClient,
   label: string,
   key: string,
 ): Promise<number | undefined> {
   const marker = keyMarker(key);
-  for (let page = 1; page <= MAX_PAGES; page++) {
+  for (let page = 1; ; page++) {
     const params = new URLSearchParams({
       state: "open",
       labels: label,
@@ -186,7 +189,6 @@ async function findOpenIssue(
     if (match) return match.number;
     if (issues.length < PAGE_SIZE) return undefined;
   }
-  return undefined;
 }
 
 /**
