@@ -13,6 +13,13 @@ export function SiteFooter() {
           >
             Why does this matter?
           </Link>{" "}
+          ·{" "}
+          <Link
+            to="/privacy"
+            className="underline decoration-lilac decoration-2 underline-offset-4 hover:text-foreground transition-colors"
+          >
+            Privacy policy
+          </Link>{" "}
           · Times shown use your device's clock.
         </p>
       </div>
