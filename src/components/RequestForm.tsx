@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,14 +70,14 @@ export function RequestForm({
         result.duplicate
           ? isCorrection
             ? "We already have this report"
-            : "You're already on the list"
+            : "We already have this request"
           : isCorrection
             ? "Report received"
             : "Request received",
         {
           description: isCorrection
             ? `Thank you — we'll re-check the rules for ${values.municipality}.`
-            : `We'll email you when ${values.municipality} is added.`,
+            : `Thank you — we've received your request for ${values.municipality}.`,
         },
       );
     } catch (err) {
@@ -95,8 +96,8 @@ export function RequestForm({
         <h2 className="font-serif text-2xl sm:text-3xl">Thank you.</h2>
         <p className="mt-3 text-muted-foreground max-w-md mx-auto">
           {isCorrection
-            ? `We'll re-check the rules for ${submittedTown} and email you once they've been reviewed. Flagging bad data genuinely helps — nobody should be fined over a mistake on our page.`
-            : `We'll let you know the moment ${submittedTown} is in our database. Every submission genuinely helps — communities are safer when people can find real answers quickly.`}
+            ? `We've received your report about ${submittedTown}. We'll re-check the rules against the source and update the page if needed.`
+            : `We've received your request for ${submittedTown}. Every submission helps us decide which towns to research next.`}
         </p>
       </div>
     );
@@ -114,7 +115,7 @@ export function RequestForm({
         <p className="mt-2 text-muted-foreground">
           {isCorrection
             ? "Tell us what's wrong and, if you can, where the correct rule lives. We'll verify it against the source and update the page."
-            : "Leave your email and we'll notify you the moment we have verified rules for this town. If you know the local statute, share what you can — it speeds things up for everyone."}
+            : "Request verified rules for this town. If you know the local statute, share what you can — it speeds things up for everyone."}
         </p>
       </div>
 
@@ -154,9 +155,12 @@ export function RequestForm({
           {...register("email")}
         />
         <p className="text-xs text-muted-foreground">
-          {isCorrection
-            ? `Only used to follow up on this report about ${townLabel}. Never shared, never marketed.`
-            : `Only used to notify you when ${townLabel} is added. Never shared, never marketed.`}
+          Used to review and follow up on your submission, and prevent abuse. No marketing emails.
+          Read our{" "}
+          <Link to="/privacy" className="underline underline-offset-4 hover:text-foreground">
+            privacy policy
+          </Link>
+          .
         </p>
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>

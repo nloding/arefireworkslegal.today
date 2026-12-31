@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Writes public/sitemap.xml: the home page, /why, and every town in
+ * Writes public/sitemap.xml: the home page, /why, /privacy, and every town in
  * public.municipalities, whether or not we have rules for it yet.
  *
  * The deploy job runs this before the build (see
@@ -32,7 +32,7 @@ async function main() {
     return { rows: (data ?? []) as TownRow[], total: count ?? 0 };
   });
 
-  const paths = ["/", "/why", ...towns.map(townPath)];
+  const paths = ["/", "/why", "/privacy", ...towns.map(townPath)];
   writeFileSync(outPath, sitemapXml(SITE_URL, paths), "utf-8");
   console.log(`Wrote ${paths.length} URLs to ${outPath}`);
 }
